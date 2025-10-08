@@ -589,7 +589,10 @@ func (n *nodeContext) finalizeDisjunctions() {
 	for _, x := range n.disjuncts {
 		x.node.Conjuncts = nil
 
-		if b := x.getErr(); b != nil {
+		// Use getError which does not assert initialization. During
+		// disjunction finalization, disjunct nodeContexts may be only
+		// partially initialized; calling getErr would panic in that case.
+		if b := x.getError(); b != nil {
 			if b.Code == UserError {
 				n.userErrs = append(n.userErrs, b)
 			} else {
